@@ -1,0 +1,35 @@
+:root {
+  --bg: #000;
+  --fg: #e7e9ea;
+  --muted: #71767b;
+  --line: #2f3336;
+  --accent: #1d9bf0;
+}
+@media (prefers-color-scheme: light) {
+  :root { --bg: #fff; --fg: #0f1419; --muted: #536471; --line: #eff3f4; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--fg); }
+body { font-size: 18px; }
+.shell { display: flex; justify-content: center; min-height: 100vh; }
+.side { width: 260px; padding: 16px; border-right: 1px solid var(--line); position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.logo { font-size: 2rem; font-weight: 700; margin-bottom: 16px; }
+nav a { display: block; padding: 10px 0; font-weight: 700; }
+.feed { width: 100%; max-width: 600px; border-right: 1px solid var(--line); }
+.feed-head { padding: 16px; font-weight: 700; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--bg); }
+.composer { padding: 16px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
+.composer textarea { width: 100%; background: transparent; color: inherit; border: 1px solid var(--line); border-radius: 8px; padding: 10px; font: inherit; resize: vertical; }
+button { background: var(--accent); color: #fff; border: 0; border-radius: 999px; padding: 8px 20px; font: inherit; font-weight: 700; cursor: pointer; }
+button:disabled { opacity: 0.5; cursor: default; }
+.post { padding: 16px; border-bottom: 1px solid var(--line); }
+.post p { margin: 6px 0 0; white-space: pre-wrap; word-break: break-word; }
+.post-meta, .empty { color: var(--muted); font-size: 0.8em; }
+.empty { padding: 16px; }
+.picker { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+.picker h2 { margin: 0; font-size: 1rem; }
+.picker label { display: flex; justify-content: space-between; align-items: center; font-size: 0.9em; color: var(--muted); }
+.picker select { background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; font: inherit; }
+.picker-name { margin: 8px 0 0; font-size: 1.4rem; }
+@media (max-width: 700px) {
+  .side { display: none; }
+}
