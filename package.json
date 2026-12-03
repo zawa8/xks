@@ -4,11 +4,14 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node scripts/migrate.mjs && next build",
+    "db:migrate": "node scripts/migrate.mjs",
     "start": "next start"
   },
   "dependencies": {
+    "@types/pg": "^8.23.1",
     "next": "15.5.9",
+    "pg": "^8.23.1",
     "react": "19.1.0",
     "react-dom": "19.1.0"
   },

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { FONT_FACE_CSS } from "@/lib/fonts";
+import Providers from "@/components/Providers";
+import Shell from "@/components/Shell";
 
 export const metadata: Metadata = {
   title: "xks",
@@ -13,7 +15,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <style dangerouslySetInnerHTML={{ __html: FONT_FACE_CSS }} />
       </head>
-      <body>{children}</body>
+      <body>
+        <Providers>
+          <Shell>{children}</Shell>
+        </Providers>
+      </body>
     </html>
   );
 }
