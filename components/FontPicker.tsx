@@ -20,7 +20,7 @@ export default function FontPicker({ value, onChange }: Props) {
         </select>
       </label>
       <label>
-        size
+        mod
         <select value={value.size} onChange={(e) => set("size", e.target.value as FontChoice["size"])}>
           {SIZES.map((s) => (
             <option key={s} value={s}>{s}</option>
