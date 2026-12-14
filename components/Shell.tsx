@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import FontPicker from "@/components/FontPicker";
 import { useApp } from "@/components/Providers";
@@ -10,6 +11,7 @@ import { postJson } from "@/lib/client";
 export default function Shell({ children }: { children: React.ReactNode }) {
   const { me, loading, font, setFont, refresh } = useApp();
   const router = useRouter();
+  const [fontOpen, setFontOpen] = useState(false);
 
   const logout = async () => {
     await postJson("/api/auth/logout", {});
@@ -39,9 +41,15 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       <main className="feed">
         <div className="topbar">
           <Link href="/" className="logo">xks</Link>
+          <button className="secondary" onClick={() => setFontOpen(!fontOpen)} aria-expanded={fontOpen}>font</button>
           {!loading && me && <Link href="/settings">@{me.handle}</Link>}
           {!loading && !me && <Link href="/login">login</Link>}
         </div>
+        {fontOpen && (
+          <div className="mobile-only panel">
+            <FontPicker value={font} onChange={setFont} />
+          </div>
+        )}
         {children}
       </main>
     </div>
