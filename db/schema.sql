@@ -49,3 +49,6 @@ create table if not exists follows (
   check (follower_id <> followee_id)
 );
 create index if not exists follows_followee_idx on follows (followee_id);
+
+-- new accounts start with font xh (existing accounts keep their saved choice)
+alter table users alter column font_letter set default 'h';

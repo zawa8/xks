@@ -8,7 +8,7 @@ export type Size = (typeof SIZES)[number];
 
 export type FontChoice = { letter: Letter; size: Size };
 
-export const DEFAULT_FONT: FontChoice = { letter: "b", size: "38" };
+export const DEFAULT_FONT: FontChoice = { letter: "h", size: "38" };
 
 export const fontName = (f: FontChoice) => `x${f.letter}${f.size}asc`;
 export const fontUrl = (f: FontChoice) => `/fonts/${f.size}/asc/${fontName(f)}.woff2`;
