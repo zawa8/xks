@@ -17,11 +17,12 @@ type Post = {
 type Props = {
   title: string;
   handle?: string; // only posts of this user
+  scope?: "following"; // only people i follow (and me)
   composer?: boolean;
   onPostsChanged?: (delta: number) => void;
 };
 
-export default function Feed({ title, handle, composer, onPostsChanged }: Props) {
+export default function Feed({ title, handle, scope, composer, onPostsChanged }: Props) {
   const { me, loading } = useApp();
   const [posts, setPosts] = useState<Post[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
@@ -38,6 +39,7 @@ export default function Feed({ title, handle, composer, onPostsChanged }: Props)
         const qs = new URLSearchParams();
         if (before) qs.set("before", before);
         if (handle) qs.set("handle", handle);
+        if (scope) qs.set("feed", scope);
         const q = qs.toString();
         const r = await fetch("/api/posts" + (q ? `?${q}` : ""), { cache: "no-store" });
         const d = await r.json();
@@ -50,7 +52,7 @@ export default function Feed({ title, handle, composer, onPostsChanged }: Props)
         setBusy(false);
       }
     },
-    [handle]
+    [handle, scope]
   );
 
   // load, and reload when login state or profile changes (so "mine" flags are right)
@@ -110,7 +112,9 @@ export default function Feed({ title, handle, composer, onPostsChanged }: Props)
         ))}
 
       {error && <p className="error panel">{error}</p>}
-      {!busy && !error && posts.length === 0 && <p className="empty">no posts yet</p>}
+      {!busy && !error && posts.length === 0 && (
+        <p className="empty">{scope === "following" ? "no posts yet - follow people to see their posts here" : "no posts yet"}</p>
+      )}
 
       {posts.map((p) => (
         <article key={p.id} className="post">

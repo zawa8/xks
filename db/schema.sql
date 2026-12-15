@@ -40,3 +40,12 @@ create table if not exists posts (
   created_at timestamptz not null default now()
 );
 create index if not exists posts_user_idx on posts (user_id, id desc);
+
+create table if not exists follows (
+  follower_id uuid not null references users(id) on delete cascade,
+  followee_id uuid not null references users(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (follower_id, followee_id),
+  check (follower_id <> followee_id)
+);
+create index if not exists follows_followee_idx on follows (followee_id);

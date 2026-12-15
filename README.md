@@ -6,7 +6,8 @@ xks.vercel.app - x.com like app with only xnglo fonts, scripts and languages.
 - fonts: xnglo woff2 files from [zawa8/xfont](https://github.com/zawa8/xfont) `xnglofonts/woff2/{38,52}/asc` in `public/fonts` (asc fonts only)
 - font picker: family (b e g h j k m o p s t), mod (38/52); saved in localStorage, and in the account when logged in
 - login / register: one step, otp by mobile (sms) or email; unknown number/email creates the account
-- profile pages: /@handle (name, bio, join date, post count, own posts; email/mobile never shown)
+- profile pages: /@handle (name, bio, join date, post count, followers, own posts; email/mobile never shown)
+- follow / unfollow; home feed has "all" and "following" tabs
 - settings: name, handle, bio, add second login method (mobile/email), font, delete account
 - posts: shared public feed in postgres (500 chars, login to post, delete own posts, 20 posts per 10 minutes per user)
 

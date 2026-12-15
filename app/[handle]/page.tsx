@@ -5,8 +5,18 @@ import { notFound, useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import Feed from "@/components/Feed";
 import { useApp } from "@/components/Providers";
+import { postJson } from "@/lib/client";
 
-type Profile = { handle: string; displayName: string; bio: string; createdAt: string; postCount: number };
+type Profile = {
+  handle: string;
+  displayName: string;
+  bio: string;
+  createdAt: string;
+  postCount: number;
+  followerCount: number;
+  followingCount: number;
+  following: boolean;
+};
 
 export default function ProfilePage() {
   const params = useParams<{ handle: string }>();
@@ -53,6 +63,11 @@ export default function ProfilePage() {
 
   const mine = me?.handle === profile.handle;
 
+  const toggleFollow = async () => {
+    const r = await postJson(`/api/users/${encodeURIComponent(profile.handle)}/follow`, {}, profile.following ? "DELETE" : "POST");
+    if (r.ok) setProfile({ ...profile, following: r.data.following, followerCount: r.data.followerCount });
+  };
+
   return (
     <>
       <section className="panel profile">
@@ -63,11 +78,20 @@ export default function ProfilePage() {
           joined {new Date(profile.createdAt).toLocaleDateString(undefined, { month: "long", year: "numeric" })} ·{" "}
           {profile.postCount} {profile.postCount === 1 ? "post" : "posts"}
         </div>
-        {mine && (
-          <p>
+        <div className="muted">
+          {profile.followerCount} {profile.followerCount === 1 ? "follower" : "followers"} · {profile.followingCount} following
+        </div>
+        <p>
+          {mine ? (
             <Link href="/settings">edit profile</Link>
-          </p>
-        )}
+          ) : me ? (
+            <button className={profile.following ? "secondary" : ""} onClick={toggleFollow}>
+              {profile.following ? "unfollow" : "follow"}
+            </button>
+          ) : (
+            <Link href="/login">login to follow</Link>
+          )}
+        </p>
       </section>
       <Feed
         title="posts"
