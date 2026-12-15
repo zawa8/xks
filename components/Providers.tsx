@@ -10,7 +10,6 @@ export type Me = {
   displayName: string;
   bio: string;
   email: string | null;
-  phone: string | null;
 };
 
 type Ctx = {

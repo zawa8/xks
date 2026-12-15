@@ -4,10 +4,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import FontPicker from "@/components/FontPicker";
-import OtpFlow from "@/components/OtpFlow";
 import { useApp } from "@/components/Providers";
 import { postJson } from "@/lib/client";
-import type { Kind } from "@/lib/validate";
 
 export default function SettingsPage() {
   const { me, loading, refresh, font, setFont } = useApp();
@@ -16,7 +14,6 @@ export default function SettingsPage() {
   const [handle, setHandle] = useState("");
   const [bio, setBio] = useState("");
   const [msg, setMsg] = useState("");
-  const [adding, setAdding] = useState<Kind | null>(null);
   const [confirm, setConfirm] = useState("");
 
   useEffect(() => {
@@ -52,14 +49,6 @@ export default function SettingsPage() {
     } else setMsg(r.data.error || "could not delete");
   };
 
-  const idRow = (kind: Kind, label: string, val: string | null) => (
-    <div className="row">
-      <span>{label}</span>
-      <span className="muted">{val ?? "not added"}</span>
-      {!val && <button className="secondary" onClick={() => setAdding(kind)}>add</button>}
-    </div>
-  );
-
   return (
     <section className="panel">
       <h1>settings</h1>
@@ -74,19 +63,11 @@ export default function SettingsPage() {
         {msg && <p className={msg === "saved" ? "muted" : "error"}>{msg}</p>}
       </div>
 
-      <h2>login methods</h2>
-      {idRow("phone", "mobile", me.phone)}
-      {idRow("email", "email", me.email)}
-      {adding && (
-        <OtpFlow
-          key={adding}
-          kind={adding}
-          onVerified={async () => {
-            await refresh();
-            setAdding(null);
-          }}
-        />
-      )}
+      <h2>login email</h2>
+      <div className="row">
+        <span>email</span>
+        <span className="muted">{me.email ?? "-"}</span>
+      </div>
 
       <h2>font</h2>
       <div className="mobile-only"><FontPicker value={font} onChange={setFont} /></div>
