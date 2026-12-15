@@ -2,6 +2,7 @@ import { currentUser } from "@/lib/auth";
 import { query } from "@/lib/db";
 import { json, readJson, str } from "@/lib/http";
 import { MAX_POST, publicPost, type PostRow } from "@/lib/posts";
+import { HANDLE_RE } from "@/lib/validate";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -11,13 +12,19 @@ const PAGE = 20;
 // public feed, newest first. ?before=<id> for the next page
 export async function GET(req: Request) {
   try {
-    const before = new URL(req.url).searchParams.get("before");
+    const sp = new URL(req.url).searchParams;
+    const before = sp.get("before");
     const b = before && /^\d{1,18}$/.test(before) ? before : null;
+    // optional: only posts of one user (profile page)
+    const hRaw = sp.get("handle");
+    const h = hRaw ? hRaw.replace(/^@/, "").toLowerCase() : null;
+    if (h !== null && !HANDLE_RE.test(h)) return json({ posts: [], nextCursor: null });
     const me = await currentUser();
     const rows = await query<PostRow>`
       select p.id::text as id, p.body, p.created_at, p.user_id, u.handle, u.display_name
       from posts p join users u on u.id = p.user_id
       where (${b}::bigint is null or p.id < ${b}::bigint)
+        and (${h}::text is null or u.handle = ${h}::text)
       order by p.id desc limit ${PAGE + 1}`;
     const more = rows.length > PAGE;
     const page = rows.slice(0, PAGE);

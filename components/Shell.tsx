@@ -25,6 +25,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         <Link href="/" className="logo">xks</Link>
         <nav>
           <Link href="/">home</Link>
+          {!loading && me && <Link href={`/@${me.handle}`}>profile</Link>}
           {!loading && me && <Link href="/settings">settings</Link>}
           {!loading && !me && <Link href="/login">login / register</Link>}
         </nav>
@@ -42,7 +43,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         <div className="topbar">
           <Link href="/" className="logo">xks</Link>
           <button className="secondary" onClick={() => setFontOpen(!fontOpen)} aria-expanded={fontOpen}>font</button>
-          {!loading && me && <Link href="/settings">@{me.handle}</Link>}
+          {!loading && me && <Link href={`/@${me.handle}`}>@{me.handle}</Link>}
           {!loading && !me && <Link href="/login">login</Link>}
         </div>
         {fontOpen && (
