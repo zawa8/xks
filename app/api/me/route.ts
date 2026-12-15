@@ -1,6 +1,6 @@
 import { currentUser, endSession, publicUser, type User } from "@/lib/auth";
 import { isUniqueViolation, query } from "@/lib/db";
-import { LETTERS, SIZES, VARIANTS } from "@/lib/fonts";
+import { LETTERS, SIZES } from "@/lib/fonts";
 import { json, readJson } from "@/lib/http";
 import { HANDLE_RE } from "@/lib/validate";
 
@@ -36,7 +36,6 @@ export async function PATCH(req: Request) {
 
   const fl = pick(body.fontLetter, LETTERS);
   const fs = pick(body.fontSize, SIZES);
-  const fv = pick(body.fontVariant, VARIANTS);
 
   try {
     const rows = await query<User>`
@@ -45,8 +44,7 @@ export async function PATCH(req: Request) {
         bio = coalesce(${bio}, bio),
         handle = coalesce(${handle}, handle),
         font_letter = coalesce(${fl}, font_letter),
-        font_size = coalesce(${fs}, font_size),
-        font_variant = coalesce(${fv}, font_variant)
+        font_size = coalesce(${fs}, font_size)
       where id = ${u.id}
       returning id, handle, display_name, bio, email, phone, font_letter, font_size, font_variant`;
     return json({ user: publicUser(rows[0]) });

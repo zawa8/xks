@@ -24,7 +24,7 @@ export const publicUser = (u: User) => ({
   bio: u.bio,
   email: u.email,
   phone: u.phone,
-  font: { letter: u.font_letter, size: u.font_size, variant: u.font_variant },
+  font: { letter: u.font_letter, size: u.font_size },
 });
 
 export async function startSession(userId: string, userAgent: string | null) {

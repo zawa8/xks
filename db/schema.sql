@@ -32,3 +32,11 @@ create table if not exists sessions (
   created_at timestamptz not null default now()
 );
 create index if not exists sessions_user_idx on sessions (user_id);
+
+create table if not exists posts (
+  id bigserial primary key,
+  user_id uuid not null references users(id) on delete cascade,
+  body text not null check (char_length(body) between 1 and 500),
+  created_at timestamptz not null default now()
+);
+create index if not exists posts_user_idx on posts (user_id, id desc);

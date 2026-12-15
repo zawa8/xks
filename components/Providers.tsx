@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { DEFAULT_FONT, STORAGE_KEY, type FontChoice } from "@/lib/fonts";
+import { DEFAULT_FONT, STORAGE_KEY, sanitizeFont, type FontChoice } from "@/lib/fonts";
 import { postJson } from "@/lib/client";
 
 export type Me = {
@@ -47,9 +47,10 @@ export default function Providers({ children }: { children: React.ReactNode }) {
       const u = d.user as (Me & { font: FontChoice }) | null;
       if (u) {
         const { font: f, ...rest } = u;
+        const clean = sanitizeFont(f);
         setMe(rest);
-        setFontState(f);
-        saveLocal(f);
+        setFontState(clean);
+        saveLocal(clean);
       } else {
         setMe(null);
       }
@@ -63,7 +64,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     try {
       const f = localStorage.getItem(STORAGE_KEY);
-      if (f) setFontState({ ...DEFAULT_FONT, ...JSON.parse(f) });
+      if (f) setFontState(sanitizeFont(JSON.parse(f)));
     } catch {}
     refresh();
   }, [refresh]);
@@ -71,7 +72,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
   const setFont = (f: FontChoice) => {
     setFontState(f);
     saveLocal(f);
-    if (me) postJson("/api/me", { fontLetter: f.letter, fontSize: f.size, fontVariant: f.variant }, "PATCH");
+    if (me) postJson("/api/me", { fontLetter: f.letter, fontSize: f.size }, "PATCH");
   };
 
   return <AppCtx.Provider value={{ me, loading, font, setFont, refresh }}>{children}</AppCtx.Provider>;

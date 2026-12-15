@@ -1,12 +1,11 @@
 "use client";
 
-import { LETTERS, SIZES, VARIANTS, fontName, type FontChoice } from "@/lib/fonts";
+import { LETTERS, SIZES, fontName, type FontChoice } from "@/lib/fonts";
 
 type Props = { value: FontChoice; onChange: (f: FontChoice) => void };
 
 export default function FontPicker({ value, onChange }: Props) {
-  const set = <K extends keyof FontChoice>(k: K, v: FontChoice[K]) =>
-    onChange({ ...value, [k]: v });
+  const set = <K extends keyof FontChoice>(k: K, v: FontChoice[K]) => onChange({ ...value, [k]: v });
 
   return (
     <section className="picker" aria-label="font picker">
@@ -24,14 +23,6 @@ export default function FontPicker({ value, onChange }: Props) {
         <select value={value.size} onChange={(e) => set("size", e.target.value as FontChoice["size"])}>
           {SIZES.map((s) => (
             <option key={s} value={s}>{s}</option>
-          ))}
-        </select>
-      </label>
-      <label>
-        script
-        <select value={value.variant} onChange={(e) => set("variant", e.target.value as FontChoice["variant"])}>
-          {VARIANTS.map((v) => (
-            <option key={v} value={v}>{v}</option>
           ))}
         </select>
       </label>
