@@ -1,17 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useApp } from "@/components/Providers";
 import { postJson } from "@/lib/client";
-import { MAX_POST } from "@/lib/posts";
+import { prepareImage, uploadImage, type Prepared } from "@/lib/image";
+import { MAX_IMAGES, MAX_POST } from "@/lib/posts";
 
+type PostImage = { id: string; width: number | null; height: number | null };
 type Post = {
   id: string;
   body: string;
   createdAt: string;
   author: { handle: string; displayName: string };
   mine: boolean;
+  images: PostImage[];
 };
 
 type Props = {
@@ -22,6 +25,8 @@ type Props = {
   onPostsChanged?: (delta: number) => void;
 };
 
+const ratio = (i: PostImage) => (i.width && i.height ? Math.min(1.91, Math.max(0.75, i.width / i.height)) : 1.5);
+
 export default function Feed({ title, handle, scope, composer, onPostsChanged }: Props) {
   const { me, loading } = useApp();
   const [posts, setPosts] = useState<Post[]>([]);
@@ -29,7 +34,9 @@ export default function Feed({ title, handle, scope, composer, onPostsChanged }:
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState("");
   const [text, setText] = useState("");
+  const [photos, setPhotos] = useState<Prepared[]>([]);
   const [posting, setPosting] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
 
   const load = useCallback(
     async (before?: string) => {
@@ -60,16 +67,48 @@ export default function Feed({ title, handle, scope, composer, onPostsChanged }:
     if (!loading) load();
   }, [loading, me?.id, load]);
 
+  const addPhotos = async (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    setError("");
+    const room = MAX_IMAGES - photos.length;
+    const picked = Array.from(files).slice(0, Math.max(0, room));
+    if (files.length > room) setError(`max ${MAX_IMAGES} photos`);
+    for (const f of picked) {
+      try {
+        const p = await prepareImage(f);
+        setPhotos((old) => (old.length < MAX_IMAGES ? [...old, p] : old));
+      } catch (e) {
+        setError(e instanceof Error ? e.message : "could not add photo");
+      }
+    }
+    if (fileRef.current) fileRef.current.value = "";
+  };
+
+  const removePhoto = (i: number) => {
+    setPhotos((old) => {
+      URL.revokeObjectURL(old[i].url);
+      return old.filter((_, j) => j !== i);
+    });
+  };
+
   const post = async () => {
     setPosting(true);
     setError("");
-    const r = await postJson("/api/posts", { text });
-    setPosting(false);
-    if (r.ok) {
+    try {
+      const imageIds: string[] = [];
+      for (const p of photos) imageIds.push(await uploadImage(p));
+      const r = await postJson("/api/posts", { text, imageIds });
+      if (!r.ok) throw new Error(r.data.error || "could not post");
       setPosts((old) => [r.data.post as Post, ...old]);
+      photos.forEach((p) => URL.revokeObjectURL(p.url));
+      setPhotos([]);
       setText("");
       onPostsChanged?.(1);
-    } else setError(r.data.error || "could not post");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "could not post");
+    } finally {
+      setPosting(false);
+    }
   };
 
   const remove = async (id: string) => {
@@ -98,9 +137,40 @@ export default function Feed({ title, handle, scope, composer, onPostsChanged }:
               placeholder="what is happening?"
               rows={3}
             />
+            {photos.length > 0 && (
+              <div className="previews">
+                {photos.map((p, i) => (
+                  <div key={p.url} className="preview">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={p.url} alt="selected photo" />
+                    <button type="button" className="x" onClick={() => removePhoto(i)} aria-label="remove photo">×</button>
+                  </div>
+                ))}
+              </div>
+            )}
             <div className="composer-row">
-              <span className="muted">{text.length}/{MAX_POST}</span>
-              <button onClick={post} disabled={posting || !text.trim()}>post</button>
+              <span className="muted">
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept="image/jpeg,image/png"
+                  multiple
+                  hidden
+                  onChange={(e) => addPhotos(e.target.files)}
+                />
+                <button
+                  type="button"
+                  className="secondary small"
+                  onClick={() => fileRef.current?.click()}
+                  disabled={posting || photos.length >= MAX_IMAGES}
+                >
+                  photo
+                </button>{" "}
+                {text.length}/{MAX_POST}
+              </span>
+              <button onClick={post} disabled={posting || (!text.trim() && photos.length === 0)}>
+                {posting ? "posting..." : "post"}
+              </button>
             </div>
           </div>
         ) : (
@@ -125,7 +195,22 @@ export default function Feed({ title, handle, scope, composer, onPostsChanged }:
             · {new Date(p.createdAt).toLocaleString()}
             {p.mine && <button className="secondary small" onClick={() => remove(p.id)}>delete</button>}
           </div>
-          <p>{p.body}</p>
+          {p.body && <p>{p.body}</p>}
+          {p.images.length > 0 && (
+            <div className={`gallery g${p.images.length}`}>
+              {p.images.map((im) => (
+                <a key={im.id} href={`/api/images/${im.id}`} target="_blank" rel="noopener noreferrer">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={`/api/images/${im.id}`}
+                    alt={`photo by @${p.author.handle}`}
+                    loading="lazy"
+                    style={p.images.length === 1 ? { aspectRatio: String(ratio(im)) } : undefined}
+                  />
+                </a>
+              ))}
+            </div>
+          )}
         </article>
       ))}
 

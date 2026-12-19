@@ -36,7 +36,7 @@ create index if not exists sessions_user_idx on sessions (user_id);
 create table if not exists posts (
   id bigserial primary key,
   user_id uuid not null references users(id) on delete cascade,
-  body text not null check (char_length(body) between 1 and 500),
+  body text not null check (char_length(body) <= 500),
   created_at timestamptz not null default now()
 );
 create index if not exists posts_user_idx on posts (user_id, id desc);
@@ -52,3 +52,22 @@ create index if not exists follows_followee_idx on follows (followee_id);
 
 -- new accounts start with font xh (existing accounts keep their saved choice)
 alter table users alter column font_letter set default 'h';
+
+-- posts may have only photos (empty text): relax the old "at least 1 char" check
+alter table posts drop constraint if exists posts_body_check;
+alter table posts add constraint posts_body_check check (char_length(body) <= 500);
+
+-- photos (jpg/png, compressed in the browser first). bytes live in the database.
+create table if not exists images (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references users(id) on delete cascade,
+  post_id bigint references posts(id) on delete cascade,
+  position smallint not null default 0,
+  mime text not null,
+  width int,
+  height int,
+  bytes bytea not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists images_post_idx on images (post_id);
+create index if not exists images_user_idx on images (user_id, created_at desc);

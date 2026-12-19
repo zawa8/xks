@@ -10,6 +10,7 @@ xks.vercel.app - x.com like app with only xnglo fonts, scripts and languages.
 - follow / unfollow; home feed has "all" and "following" tabs
 - settings: name, handle, bio, font, delete account
 - posts: shared public feed in postgres (500 chars, login to post, delete own posts, 20 posts per 10 minutes per user)
+- photos: up to 4 jpg/png per post (browser shrinks to max 1600 px / 1.8 MB and re-encodes, which also removes exif/gps data; server checks real file bytes). photo bytes are stored in postgres (`images` table, served by `/api/images/[id]` with long cache). a post can be photo-only. photos not attached to a post are deleted after 1 hour. note: neon free plan has limited storage - if photos grow, move them to vercel blob
 
 ## stack on vercel
 
